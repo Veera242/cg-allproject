@@ -23,14 +23,14 @@ const ArrowRight = () => (
 );
 
 const MapPinIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9E7529" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D3256" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
     <circle cx="12" cy="10" r="3" />
   </svg>
 );
 
 const SchoolIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9E7529" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D3256" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 2L3 7l9 5 9-5-9-5z" />
     <path d="M6 9.5v5c0 2 2.7 3.5 6 3.5s6-1.5 6-3.5v-5" />
     <path d="M21 7v6" />
@@ -38,18 +38,24 @@ const SchoolIcon = () => (
 );
 
 const ClinicIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9E7529" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D3256" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
     <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" />
     <path d="M10 9h4M12 7v4" />
   </svg>
 );
 
 const TechParkIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9E7529" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D3256" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 21V9a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v12" />
     <path d="M12 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16" />
     <line x1="8" y1="12" x2="8.01" y2="12" strokeWidth="2" />
     <line x1="16" y1="12" x2="16.01" y2="12" strokeWidth="2" />
+  </svg>
+);
+
+const SparkleIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D3256" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 2C12 7.52 7.52 12 2 12C7.52 12 12 16.48 12 22C12 16.48 16.48 12 22 12C16.48 12 12 7.52 12 2Z" fill="rgba(29, 50, 86, 0.12)" />
   </svg>
 );
 
@@ -78,11 +84,9 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
 
   if (!project) return null;
 
-  // Split meta into amenities and bhk configuration
-  const [amenitiesFull = "", bhkFull = ""] = (project.meta || "").split(" · ");
-  const amenParts = amenitiesFull.trim().split(" ");
-  const amenCount = amenParts[0] || "100+";
-  const amenLabel = amenParts.slice(1).join(" ") || "Lifestyle Amenities";
+  // Clean BHK & Amenities info
+  const bhkFull = project.bhk || (project.meta || "").split(" · ")[0] || "2, 3 & 4 BHK";
+  const featureTitle = project.tagline || (project.type ? `Exclusive ${project.type} Living` : "World-Class Amenities");
 
   const landmarks = project.landmarks || [
     { type: "school", name: "The PSBB Millennium School", dist: "- 9 Mins away" },
@@ -138,9 +142,8 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
             src={images[imgIndex]}
             alt={`${project.name} preview ${imgIndex + 1}`}
             onError={(e) => {
-              if (images[imgIndex] !== project.image) {
-                e.currentTarget.src = project.image;
-              }
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "https://casalp.digilogy.co/asset/img/banner_desk_1.jpg";
             }}
           />
 
@@ -187,7 +190,7 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
           {/* Luxury Header */}
           <div className="modal-header-block">
             <span className="luxury-eyebrow">
-              PREMIER RESIDENCE • {project.region ? `${project.region.toUpperCase()} CHENNAI` : "CHENNAI"}
+              PREMIER RESIDENCE • {(project.city || "CASAGRAND").toUpperCase()}
             </span>
             <div className="modal-title-row">
               <h2 className="modal-title">{project.name}</h2>
@@ -203,11 +206,25 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
             {/* Premium Price Box */}
             <div className="modal-price-card">
               <div className="modal-price-info">
-                <span className="modal-price-label">STARTING PRICE</span>
-                <span className="modal-price-val">{project.price}*</span>
+                <span className="modal-price-label">
+                  {project.price === "Sold Out"
+                    ? "STATUS"
+                    : project.price?.includes("-")
+                    ? "PRICE RANGE (START TO END)"
+                    : "STARTING PRICE"}
+                </span>
+                <span className={`modal-price-val ${project.price === "Sold Out" ? "sold-out" : ""}`}>
+                  {project.price}
+                </span>
               </div>
-              <span className="modal-price-tag">Direct Developer Price</span>
             </div>
+
+            {project.rera && (
+              <div className="modal-rera-row">
+                <span className="modal-rera-label">RERA ID:</span>
+                <span className="modal-rera-value">{project.rera}</span>
+              </div>
+            )}
           </div>
 
           {/* Key highlights & Landmarks */}
@@ -215,10 +232,10 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
             {/* Amenities badge */}
             <div className="modal-feature-item">
               <div className="modal-feature-icon amenities-icon">
-                <span className="modal-amen-count">{amenCount}</span>
+                <SparkleIcon />
               </div>
               <div className="modal-feature-text">
-                <div className="modal-feature-name">{amenLabel}</div>
+                <div className="modal-feature-name">{featureTitle}</div>
                 <div className="modal-feature-sub">Clubhouse, sports, wellness &amp; recreation</div>
               </div>
             </div>
@@ -241,22 +258,22 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
             ))}
           </div>
 
-          {/* Quick Enquire CTA */}
-          <div className="modal-actions-area">
-            <button
-              type="button"
-              className="btn btn-gold modal-enquire-btn"
-              onClick={() => {
-                onClose();
-                onEnquire && onEnquire(`Enquire About Casagrand ${project.name}`, project.name);
-              }}
-            >
-              <span>Enquire For This Project</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="3 11 22 2 13 21 11 13 3 11" />
-              </svg>
-            </button>
-          </div>
+            {/* Quick Enquire CTA */}
+            <div className="modal-actions-area">
+              <button
+                type="button"
+                className="btn btn-gold modal-enquire-btn"
+                onClick={() => {
+                  onClose();
+                  onEnquire && onEnquire(`Book My Virtual Visit - Casagrand ${project.name}`, project.name);
+                }}
+              >
+                <span>Book My Virtual Visit</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+              </button>
+            </div>
         </div>
       </div>
     </div>

@@ -1,9 +1,21 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { projects, priceFilters, regionTabs, banners, headlines, stats, reviews, faqs } from "./data";
+import Link from "next/link";
+import { projects, priceFilters, cities, featuredProjects, banners, heroSlides, stats, reviews } from "./data";
+
+// "3 & 4 BHK" -> "3 & 4 BHK Apartments" (villa labels already say "Villa")
+const withUnitType = (bhk) => {
+  if (!bhk || /villa|apart|apt/i.test(bhk)) return bhk;
+  return `${bhk} ${/[&,]/.test(bhk) ? "Apartments" : "Apartment"}`;
+};
+
+// "All" shows only the featured projects; a specific city shows every project in it.
+const inCity = (p, city) =>
+  city === "All" ? featuredProjects.includes(p.name) : p.city.toLowerCase() === city.toLowerCase();
 import ProjectModal from "./ProjectModal";
-import EnquiryModal from "./EnquiryModal";
+import EnquiryModal, { TIME_SLOTS, todayISO } from "./EnquiryModal";
+import CountryCodeSelect from "./CountryCodeSelect";
 
 const PinIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -12,15 +24,22 @@ const PinIcon = () => (
   </svg>
 );
 
+const HomeIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <polyline points="9 22 9 12 15 12 15 22" />
+  </svg>
+);
+
 const BedIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9" />
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 4v16M2 11h20M2 17h20M22 11v9M6 11V7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4" />
   </svg>
 );
 
 const SparkleIcon = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 2l2.4 6.9L21.3 11.3l-6.9 2.4L12 20.6l-2.4-6.9L2.7 11.3l6.9-2.4L12 2z" />
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2C12 7.52 7.52 12 2 12C7.52 12 12 16.48 12 22C12 16.48 16.48 12 22 12C16.48 12 12 7.52 12 2Z" />
   </svg>
 );
 
@@ -62,15 +81,21 @@ const PhoneRingingIcon = () => (
 
 const WhatsAppIcon = () => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.05 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.05 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
   </svg>
 );
 
-const PHONE = "+919876543210";
-const PHONE_LABEL = "+91 98765 43210";
+const PHONE = "+917871041664";
+const PHONE_LABEL = "+91 78710 41664";
+const WHATSAPP_NUM = "917871042370";
+const WHATSAPP_LABEL = "+91 78710 42370";
 
 function EnquiryForm({ title, button = "Request Instant Callback" }) {
   const [sent, setSent] = useState(false);
+  const [waCountry, setWaCountry] = useState("+971");
+  const [phoneCountry, setPhoneCountry] = useState("+971");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
 
   if (sent) {
     return (
@@ -98,39 +123,99 @@ function EnquiryForm({ title, button = "Request Instant Callback" }) {
       }}
     >
       <div className="form-field-group">
-        <label htmlFor="footer-name">Full Name *</label>
         <input
           id="footer-name"
           required
-          placeholder="e.g. Anand Kumar"
+          aria-label="Full Name"
+          placeholder="Full Name *"
           name="name"
         />
       </div>
 
       <div className="form-field-group">
-        <label htmlFor="footer-phone">Mobile Number *</label>
         <div className="phone-input-wrap">
-          <span className="country-code-pill">🇮🇳 +91</span>
+          <CountryCodeSelect
+            value={waCountry}
+            onChange={setWaCountry}
+            name="whatsappCountry"
+          />
           <input
-            id="footer-phone"
+            id="footer-whatsapp"
             required
-            placeholder="98765 43210"
-            name="phone"
+            aria-label="WhatsApp Number"
+            placeholder="WhatsApp Number *"
+            name="whatsapp"
             type="tel"
-            pattern="[0-9]{10}"
-            title="Please enter a valid 10-digit mobile number"
           />
         </div>
       </div>
 
       <div className="form-field-group">
-        <label htmlFor="footer-email">Email Address (Optional)</label>
+        <div className="phone-input-wrap">
+          <CountryCodeSelect
+            value={phoneCountry}
+            onChange={setPhoneCountry}
+            name="phoneCountry"
+          />
+          <input
+            id="footer-phone"
+            required
+            aria-label="Phone Number"
+            placeholder="Phone Number *"
+            name="phone"
+            type="tel"
+          />
+        </div>
+      </div>
+
+      <div className="form-field-group">
         <input
           id="footer-email"
-          placeholder="e.g. anand@gmail.com"
+          required
+          aria-label="Email Address"
+          placeholder="Email Address *"
           name="email"
           type="email"
         />
+      </div>
+
+      <div className="footer-datetime-row">
+        <div className="form-field-group">
+          <input
+            id="footer-date"
+            required
+            name="date"
+            type={date ? "date" : "text"}
+            onFocus={(e) => {
+              e.target.type = "date";
+              try { e.target.showPicker?.(); } catch {}
+            }}
+            onBlur={(e) => {
+              if (!e.target.value) e.target.type = "text";
+            }}
+            min={todayISO()}
+            aria-label="Preferred Date"
+            placeholder="Preferred Date *"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </div>
+        <div className="form-field-group">
+          <select
+            id="footer-time"
+            required
+            name="time"
+            aria-label="Preferred Time"
+            className={time ? "" : "is-placeholder"}
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+          >
+            <option value="" disabled>Preferred Time *</option>
+            {TIME_SLOTS.map((t) => (
+              <option key={t} value={t}>{t} IST</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <button className="btn-gold-luxury" type="submit">
@@ -147,14 +232,36 @@ function EnquiryForm({ title, button = "Request Instant Callback" }) {
 export default function Landing() {
   const [slide, setSlide] = useState(0);
   const [prices, setPrices] = useState([]); // selected price-band indexes
+  const [selectedCity, setSelectedCity] = useState("All");
   const [open, setOpen] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
   const [activeReviewDot, setActiveReviewDot] = useState(0);
-  const [enquiryModal, setEnquiryModal] = useState({ open: false, title: "Get Project Details Instantly", projectName: "" });
+  const [enquiryModal, setEnquiryModal] = useState({ open: false, title: "Book My Virtual Visit", projectName: "", brochure: null });
   const reviewsSliderRef = useRef(null);
 
-  const openEnquiry = (title = "Get Project Details Instantly", projectName = "") => {
-    setEnquiryModal({ open: true, title, projectName });
+  const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
+  const cityDropdownRef = useRef(null);
+
+  const [selectedType, setSelectedType] = useState("All");
+  const [typeDropdownOpen, setTypeDropdownOpen] = useState(false);
+  const typeDropdownRef = useRef(null);
+  // mobile-only price dropdown
+  const [priceDropdownOpen, setPriceDropdownOpen] = useState(false);
+  const priceDropdownRef = useRef(null);
+
+  const propertyTypes = ["All", "Apartment", "Villa"];
+
+  const getTypeCount = (type) => {
+    return projects.filter((p) => {
+      const cityMatch = inCity(p, selectedCity);
+      const typeMatch = type === "All" || (p.type && p.type.toLowerCase() === type.toLowerCase());
+      return cityMatch && typeMatch;
+    }).length;
+  };
+
+  // brochure: { slug, available } when the form was opened from a Brochure button
+  const openEnquiry = (title = "Book My Virtual Visit", projectName = "", brochure = null) => {
+    setEnquiryModal({ open: true, title, projectName, brochure });
   };
   const closeEnquiry = () => {
     setEnquiryModal((prev) => ({ ...prev, open: false }));
@@ -185,17 +292,53 @@ export default function Landing() {
   };
 
   const togglePrice = (i) => setPrices((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
-  const resetFilters = () => setPrices([]);
+  const resetFilters = () => {
+    setPrices([]);
+    setSelectedCity("All");
+    setSelectedType("All");
+    setCityDropdownOpen(false);
+    setTypeDropdownOpen(false);
+    setPriceDropdownOpen(false);
+  };
 
   useEffect(() => {
-    const t = setInterval(() => setSlide((s) => (s + 1) % banners.length), 5000);
-    return () => clearInterval(t);
+    const handleClickOutside = (e) => {
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target)) {
+        setCityDropdownOpen(false);
+      }
+      if (typeDropdownRef.current && !typeDropdownRef.current.contains(e.target)) {
+        setTypeDropdownOpen(false);
+      }
+      if (priceDropdownRef.current && !priceDropdownRef.current.contains(e.target)) {
+        setPriceDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const visible = projects.filter(
-    (x) =>
-      prices.length === 0 || prices.some((i) => x.priceNum >= priceFilters[i].min && x.priceNum < priceFilters[i].max)
-  );
+  useEffect(() => {
+    // restarts whenever the slide changes, so a manual click gets a full 6s
+    const t = setTimeout(() => setSlide((s) => (s + 1) % heroSlides.length), 6000);
+    return () => clearTimeout(t);
+  }, [slide]);
+
+  const visible = projects
+    .filter(
+      (x) =>
+        inCity(x, selectedCity) &&
+        (selectedType === "All" || (x.type && x.type.toLowerCase() === selectedType.toLowerCase())) &&
+        (prices.length === 0 ||
+          prices.some(
+            (i) =>
+              (x.priceNum >= priceFilters[i].min && x.priceNum < priceFilters[i].max) ||
+              (x.priceEndNum && x.priceEndNum >= priceFilters[i].min && x.priceNum <= priceFilters[i].max)
+          ))
+    )
+    .sort((a, b) => {
+      if (b.priceNum !== a.priceNum) return b.priceNum - a.priceNum;
+      return (b.priceEndNum || 0) - (a.priceEndNum || 0);
+    });
 
   return (
     <>
@@ -204,45 +347,58 @@ export default function Landing() {
         <div className="container header-inner">
           <a href="#top"><img className="logo" src="/logo.png" alt="Casagrand - Building Aspirations" /></a>
           <div className="header-actions">
-            <a className="header-phone" href={`tel:${PHONE}`}>{PHONE_LABEL}</a>
-            <button type="button" className="btn btn-gold" onClick={() => openEnquiry("Request a Callback & Quote")}>Get Quote</button>
+            <Link
+              href="/nri-corner"
+              className="btn btn-header-nri"
+              title="Casagrand NRI Corner - FAQs & Overseas Investor Guide"
+            >
+              <span className="btn-nri-label">NRI Corner</span>
+            </Link>
+            <button
+              type="button"
+              className="btn btn-gold btn-header-visit"
+              onClick={() => openEnquiry("Book My Virtual Visit from anywhere in the world")}
+              aria-label="Book My Virtual Visit from anywhere in the world"
+              title="Book My Virtual Visit from anywhere in the world"
+            >
+              <span className="btn-visit-top">Book My Virtual Visit</span>
+              <span className="btn-visit-bottom">From Anywhere In The World</span>
+              <span className="btn-text-short">Virtual Visit</span>
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="hero" id="top">
-        {banners.map((src, i) => (
-          <div key={src} className={`hero-slide ${i === slide ? "active" : ""}`}>
-            <img src={src} alt={`Casagrand banner ${i + 1}`} />
+      {/* Hero — featured project elevations, image only */}
+      <section className="hero hero-gallery" id="top" aria-label="Featured Casagrand projects">
+        <h1 className="sr-only">Casagrand NRI — Premium Homes in Chennai, Bangalore, Hyderabad, Coimbatore &amp; Pune</h1>
+        {heroSlides.map((h, i) => (
+          <div
+            key={h.src}
+            className={`hero-slide ${i === slide ? "active" : ""} ${h.fit === "contain" ? "is-contain" : ""}`}
+            aria-hidden={i !== slide}
+          >
+            {h.fit === "contain" && <img className="hero-slide-backdrop" src={h.src} alt="" aria-hidden="true" />}
+            <img
+              src={h.src}
+              alt={`Casagrand ${h.name} elevation`}
+              style={{ objectPosition: h.position }}
+              fetchPriority={i === 0 ? "high" : "auto"}
+            />
           </div>
         ))}
-        <div className="container hero-inner">
-          <div className="hero-content">
-            <p className="hero-eyebrow">{headlines[slide].eyebrow}</p>
-            <h1>{headlines[slide].title}</h1>
-            <div className="hero-actions">
-              <button
-                type="button"
-                className="btn btn-gold hero-cta-btn"
-                onClick={() => openEnquiry("Get Project Details Instantly")}
-              >
-                <span>Enquire Now</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14" />
-                  <path d="M12 5l7 7-7 7" />
-                </svg>
-              </button>
-              <a href="#projects" className="btn btn-hero-secondary">
-                <span>Explore Projects</span>
-              </a>
-            </div>
-            <div className="hero-dots">
-              {banners.map((_, i) => (
-                <button key={i} aria-label={`Slide ${i + 1}`} className={i === slide ? "active" : ""} onClick={() => setSlide(i)} />
-              ))}
-            </div>
-          </div>
+        <div className="hero-dots" role="tablist" aria-label="Choose slide">
+          {heroSlides.map((h, i) => (
+            <button
+              key={h.src}
+              type="button"
+              role="tab"
+              aria-selected={i === slide}
+              aria-label={`Show Casagrand ${h.name}`}
+              className={i === slide ? "active" : ""}
+              onClick={() => setSlide(i)}
+            />
+          ))}
         </div>
       </section>
 
@@ -254,59 +410,264 @@ export default function Landing() {
             <h2>Our Signature Projects</h2>
           </div>
           <div className="projects-bar">
-              <div className="bar-right">
-                <div className="price-pill">
-                  {priceFilters.map((f, i) => (
-                    <label className="price-opt" key={f.label}>
-                      <input type="checkbox" checked={prices.includes(i)} onChange={() => togglePrice(i)} />
-                      {f.label}
-                    </label>
-                  ))}
-                </div>
-                <button className="icon-btn" aria-label="Clear filters" title="Clear filters" onClick={() => setPrices([])}><FilterIcon /></button>
-                <button className="view-all" onClick={resetFilters}>Reset</button>
+            <div className="dropdowns-group">
+              {/* City Dropdown */}
+              <div className="city-dropdown-wrap" ref={cityDropdownRef}>
+                <button
+                  type="button"
+                  className={`city-dropdown-toggle ${cityDropdownOpen ? "active" : ""}`}
+                  onClick={() => {
+                    setCityDropdownOpen((prev) => !prev);
+                    setTypeDropdownOpen(false);
+                    setPriceDropdownOpen(false);
+                  }}
+                  aria-haspopup="listbox"
+                  aria-expanded={cityDropdownOpen}
+                >
+                  <div className="city-dropdown-left">
+                    <span className="city-dropdown-icon"><PinIcon /></span>
+                    <span className="city-dropdown-title">
+                      {selectedCity === "All" ? "All Cities" : selectedCity}
+                    </span>
+                    <span className="city-dropdown-badge">
+                      {projects.filter((p) => inCity(p, selectedCity)).length}
+                    </span>
+                  </div>
+                  <svg
+                    className={`city-dropdown-arrow ${cityDropdownOpen ? "open" : ""}`}
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+
+                {cityDropdownOpen && (
+                  <div className="city-dropdown-menu" role="listbox">
+                    {cities.map((city) => {
+                      const count = projects.filter((p) => inCity(p, city)).length;
+                      const isSelected = selectedCity === city;
+                      return (
+                        <button
+                          key={city}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          className={`city-dropdown-option ${isSelected ? "selected" : ""}`}
+                          onClick={() => {
+                            setSelectedCity(city);
+                            setCityDropdownOpen(false);
+                          }}
+                        >
+                          <span className="city-opt-name">
+                            {city === "All" ? "All Cities" : city}
+                          </span>
+                          <span className="city-opt-count">{count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Property Type Dropdown (Apartment / Villa) */}
+              <div className="city-dropdown-wrap" ref={typeDropdownRef}>
+                <button
+                  type="button"
+                  className={`city-dropdown-toggle ${typeDropdownOpen ? "active" : ""}`}
+                  onClick={() => {
+                    setTypeDropdownOpen((prev) => !prev);
+                    setCityDropdownOpen(false);
+                    setPriceDropdownOpen(false);
+                  }}
+                  aria-haspopup="listbox"
+                  aria-expanded={typeDropdownOpen}
+                >
+                  <div className="city-dropdown-left">
+                    <span className="city-dropdown-icon"><HomeIcon /></span>
+                    <span className="city-dropdown-title">
+                      {selectedType === "All" ? "All Types" : selectedType === "Apartment" ? "Apartments" : "Villas"}
+                    </span>
+                    <span className="city-dropdown-badge">
+                      {getTypeCount(selectedType)}
+                    </span>
+                  </div>
+                  <svg
+                    className={`city-dropdown-arrow ${typeDropdownOpen ? "open" : ""}`}
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+
+                {typeDropdownOpen && (
+                  <div className="city-dropdown-menu" role="listbox">
+                    {propertyTypes.map((type) => {
+                      const count = getTypeCount(type);
+                      const isSelected = selectedType === type;
+                      return (
+                        <button
+                          key={type}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          className={`city-dropdown-option ${isSelected ? "selected" : ""}`}
+                          onClick={() => {
+                            setSelectedType(type);
+                            setTypeDropdownOpen(false);
+                          }}
+                        >
+                          <span className="city-opt-name">
+                            {type === "All" ? "All Types" : type === "Apartment" ? "Apartments" : "Villas"}
+                          </span>
+                          <span className="city-opt-count">{count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
-            <div className="project-grid">
-              {visible.length === 0 && <p className="empty-state">No projects match these filters.</p>}
-              {visible.map((x) => {
-                const [amen, bhk] = x.meta.split(" · ");
-                const cleanAmen = (amen || "")
-                  .replace(/World Class Amenities/gi, "Amenities")
-                  .replace(/Lifestyle Amenities/gi, "Amenities")
-                  .replace(/Recreational Amenities/gi, "Amenities");
-                const cleanBhk = (bhk || "")
-                  .replace(/2BHK,\s*3BHK,\s*4BHK\s*Apts\s*&\s*4BHK\s*Floor\s*Villa/gi, "2, 3, 4 BHK & Villas")
-                  .replace(/2BHK,\s*3BHK,\s*4BHK\s*&\s*4BHK\s*Floor\s*Villa/gi, "2, 3, 4 BHK & Villas")
-                  .replace(/2BHK,\s*3BHK,\s*4BHK\s*Apts\s*&\s*5BHK\s*Floor\s*Villa/gi, "2, 3, 4 & 5 BHK Villas")
-                  .replace(/2BHK,\s*3BHK\s*&\s*4BHK\s*Apts/gi, "2, 3 & 4 BHK")
-                  .replace(/2BHK,\s*3BHK\s*&\s*4BHK/gi, "2, 3 & 4 BHK")
-                  .replace(/2BHK\s+and\s+3BHK/gi, "2 & 3 BHK")
-                  .replace(/2BHK\s*&\s*3BHK/gi, "2 & 3 BHK")
-                  .replace(/3BHK\s*&\s*4BHK\s*Villas/gi, "3 & 4 BHK Villas")
-                  .replace(/3BHK\s*&\s*4BHK/gi, "3 & 4 BHK")
-                  .replace(/2BHK/gi, "2 BHK");
+            <div className="bar-right">
+              {/* Price dropdown — shown on mobile/tablet only (CSS), replaces the pill row */}
+              <div className="city-dropdown-wrap price-dropdown" ref={priceDropdownRef}>
+                <button
+                  type="button"
+                  className={`city-dropdown-toggle ${priceDropdownOpen ? "active" : ""}`}
+                  onClick={() => {
+                    setPriceDropdownOpen((prev) => !prev);
+                    setCityDropdownOpen(false);
+                    setTypeDropdownOpen(false);
+                  }}
+                  aria-haspopup="listbox"
+                  aria-expanded={priceDropdownOpen}
+                >
+                  <div className="city-dropdown-left">
+                    <span className="city-dropdown-icon price-rupee-icon" aria-hidden="true">₹</span>
+                    <span className="city-dropdown-title">
+                      {prices.length === 0
+                        ? "All Prices"
+                        : prices.length === 1
+                          ? priceFilters[prices[0]].label
+                          : `${prices.length} Price Ranges`}
+                    </span>
+                    {prices.length > 0 && <span className="city-dropdown-badge">{visible.length}</span>}
+                  </div>
+                  <svg
+                    className={`city-dropdown-arrow ${priceDropdownOpen ? "open" : ""}`}
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
 
-                return (
-                  <article className="project-card" key={x.name}>
-                    <div
-                      className="project-img-wrapper"
-                      onClick={() => setSelectedProject(x)}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`View details for ${x.name}`}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setSelectedProject(x);
-                        }
+                {priceDropdownOpen && (
+                  <div className="city-dropdown-menu" role="listbox" aria-multiselectable="true">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={prices.length === 0}
+                      className={`city-dropdown-option ${prices.length === 0 ? "selected" : ""}`}
+                      onClick={() => {
+                        setPrices([]);
+                        setPriceDropdownOpen(false);
                       }}
                     >
-                      <img src={x.image} alt={x.name} loading="lazy" />
-                      <div className="project-img-gradient" />
+                      <span className="city-opt-name">All Prices</span>
+                    </button>
+                    {priceFilters.map((f, i) => {
+                      const isSelected = prices.includes(i);
+                      return (
+                        <button
+                          key={f.label}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          className={`city-dropdown-option ${isSelected ? "selected" : ""}`}
+                          onClick={() => togglePrice(i)}
+                        >
+                          <span className="city-opt-name">{f.label}</span>
+                          <span className={`price-opt-check ${isSelected ? "on" : ""}`} aria-hidden="true">
+                            {isSelected && (
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
-                      {/* Floating Glassmorphic Badges */}
-                      <div className="project-badge-loc">
+              <div className="price-pill">
+                {priceFilters.map((f, i) => (
+                  <label className="price-opt" key={f.label}>
+                    <input type="checkbox" checked={prices.includes(i)} onChange={() => togglePrice(i)} />
+                    {f.label}
+                  </label>
+                ))}
+              </div>
+              <button className="view-all" onClick={resetFilters}>Reset</button>
+            </div>
+          </div>
+          <div className="project-grid">
+            {visible.length === 0 && <p className="empty-state">No projects match these filters.</p>}
+            {visible.map((x) => {
+              const displayBhk = x.bhk || (x.meta ? x.meta.split(" · ")[0] : "2, 3 & 4 BHK");
+              const displayType = x.type || "Apartment";
+              const displayStatus = x.status || "Ongoing";
+
+              return (
+                <article className="project-card" key={x.name}>
+                  <div
+                    className="project-img-wrapper"
+                    onClick={() => setSelectedProject(x)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View details for ${x.name}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedProject(x);
+                      }
+                    }}
+                  >
+                    <img
+                      src={x.image}
+                      alt={x.name}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = banners[0];
+                      }}
+                    />
+                    <div className="project-img-gradient" />
+
+                    {/* Floating Glassmorphic Badges Row */}
+                    <div className="project-badges-top">
+                      <div className="project-badge-loc" title={x.location}>
                         <PinIcon />
                         <span>{x.location}</span>
                       </div>
@@ -314,67 +675,79 @@ export default function Landing() {
                       <div className="project-badge-brand">
                         <span>CASAGRAND</span>
                       </div>
+                    </div>
 
-                      {/* Centered Quick View on Hover */}
-                      <div className="project-img-hint">
-                        <span>
-                          <EyeIcon /> Quick View
+                    {/* Centered Quick View on Hover */}
+                    <div className="project-img-hint">
+                      <span>
+                        <EyeIcon /> Quick View
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="project-panel">
+                    <div className="project-header-row">
+                      <h4
+                        className="project-name"
+                        onClick={() => setSelectedProject(x)}
+                        title="Click to view details"
+                      >
+                        {x.name.replace(/^Casagrand\s+/i, "")}
+                      </h4>
+                      <div className="project-price-badge">
+                        <span className="price-sub">
+                          {x.price === "Sold Out"
+                            ? "Status"
+                            : x.price?.includes("-")
+                              ? "Price Range"
+                              : "Starting from"}
+                        </span>
+                        <span className={`price-val ${x.price === "Sold Out" ? "sold-out" : ""}`}>
+                          {x.price}
                         </span>
                       </div>
                     </div>
 
-                    <div className="project-panel">
-                      <div className="project-header-row">
-                        <h4
-                          className="project-name"
-                          onClick={() => setSelectedProject(x)}
-                          title="Click to view details"
-                        >
-                          {x.name}
-                        </h4>
-                        <div className="project-price-badge">
-                          <span className="price-sub">Starting at</span>
-                          <span className="price-val">{x.price}</span>
-                        </div>
+                    <div className="project-specs-row">
+                      <div className="project-spec-item" title="Configurations">
+                        <BedIcon />
+                        <span>{withUnitType(x.bhk || displayBhk)}</span>
                       </div>
-
-                      <div className="project-specs-row">
-                        <div className="project-spec-item" title="Configurations">
-                          <BedIcon />
-                          <span>{cleanBhk}</span>
-                        </div>
-                        <div className="project-spec-item" title="Amenities">
-                          <SparkleIcon />
-                          <span>{cleanAmen}</span>
-                        </div>
-                      </div>
-
-                      <div className="project-divider" />
-
-                      <div className="project-actions">
-                        <button
-                          type="button"
-                          className="btn-card-brochure"
-                          onClick={() => openEnquiry(`Download ${x.name} Brochure`, x.name)}
-                        >
-                          <DownloadIcon />
-                          <span>Brochure</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-card-enquire"
-                          onClick={() => openEnquiry(`Enquire About Casagrand ${x.name}`, x.name)}
-                        >
-                          <span>Enquire Now</span>
-                          <ArrowUpRightIcon />
-                        </button>
+                      <div className="project-spec-item" title="Highlight">
+                        <SparkleIcon />
+                        <span>{x.tagline || `${displayType} · ${displayStatus}`}</span>
                       </div>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
+
+                    <div className="project-divider" />
+
+                    <div className="project-actions">
+                      <button
+                        type="button"
+                        className="btn-card-brochure"
+                        onClick={() =>
+                          openEnquiry(`Download ${x.name} Brochure`, x.name, { slug: x.slug, available: Boolean(x.brochure) })
+                        }
+                      >
+                        <DownloadIcon />
+                        <span>Brochure</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-card-enquire"
+                        onClick={() => openEnquiry(`Book My Virtual Visit - Casagrand ${x.name}`, x.name)}
+                      >
+                        <span className="card-btn-full">Book My Virtual Visit</span>
+                        <span className="card-btn-short">Virtual Visit</span>
+                        <ArrowUpRightIcon />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
+        </div>
       </section>
 
 
@@ -500,7 +873,7 @@ export default function Landing() {
               {/* Bottom Banner with Location & Minutes */}
               <div className="map-footer-banner">
                 <div className="map-footer-item">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9E7529" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D3256" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                     <circle cx="12" cy="10" r="3" />
                   </svg>
@@ -529,50 +902,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Premium FAQ Section */}
-      <section className="section faq-section" id="faq">
-        <div className="container">
-          <div className="faq-header">
-            <span className="luxury-eyebrow">HELP &amp; TRANSPARENCY</span>
-            <h2 className="section-title center">Frequently Asked <span>Questions</span></h2>
-            <p className="faq-subtitle">
-              Clear answers to help you navigate your journey toward owning a premium Casagrand home.
-            </p>
-          </div>
-
-          <div className="faq-cards-wrapper">
-            {faqs.map((f, i) => {
-              const isOpen = open === i;
-              return (
-                <div key={f.q} className={`faq-card ${isOpen ? "open" : ""}`}>
-                  <button
-                    type="button"
-                    className="faq-card-trigger"
-                    onClick={() => setOpen(isOpen ? -1 : i)}
-                    aria-expanded={isOpen}
-                  >
-                    <div className="faq-trigger-left">
-                      <span className="faq-index">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="faq-question-text">{f.q}</span>
-                    </div>
-                    <span className="faq-toggle-icon" aria-hidden="true">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
-                    </span>
-                  </button>
-                  <div className="faq-card-body">
-                    <div className="faq-answer-inner">
-                      <p>{f.a}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {/* Luxury VIP Footer & Enquiry Suite */}
       <footer className="luxury-footer" id="enquire">
         <div className="container">
@@ -583,33 +912,33 @@ export default function Landing() {
               <h2 className="luxury-footer-title">
                 Connect With Our Senior <span>Property Specialists</span>
               </h2>
+
               <p className="luxury-footer-desc">
-                Gain direct access to verified launch price sheets, unit inventory, high-definition floor plans, and complimentary VIP site visits across Chennai.
+                Gain direct access to verified launch price sheets, unit inventory, and high-definition floor plans.
               </p>
 
-              <div className="luxury-footer-perks">
-                <div className="luxury-perk-item">
-                  <span className="perk-check">✓</span>
-                  <div>
-                    <strong>100% RERA Registered Projects</strong>
-                    <p>Clear legal titles &amp; pre-approved bank loans</p>
-                  </div>
-                </div>
-                <div className="luxury-perk-item">
-                  <span className="perk-check">✓</span>
-                  <div>
-                    <strong>Zero Brokerage Guarantee</strong>
-                    <p>Direct-from-developer launch pricing benefits</p>
-                  </div>
-                </div>
-                <div className="luxury-perk-item">
-                  <span className="perk-check">✓</span>
-                  <div>
-                    <strong>15-Minute Priority Callback</strong>
-                    <p>Dedicated Relationship Manager assigned</p>
-                  </div>
-                </div>
-              </div>
+              <div className="luxury-footer-contacts">
+                <a href={`tel:${PHONE}`} className="luxury-footer-phone" aria-label={`Call ${PHONE_LABEL}`}>
+                  <span className="luxury-footer-phone-icon"><PhoneRingingIcon /></span>
+                  <span className="luxury-footer-phone-text">
+                    <span className="luxury-footer-phone-label">Call Our NRI Desk</span>
+                    <span className="luxury-footer-phone-num">{PHONE_LABEL}</span>
+                  </span>
+                </a>
+                <a
+                  href={`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent("Hi, I'm interested in Casagrand properties (NRI). Please share details.")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="luxury-footer-phone is-whatsapp"
+                  aria-label={`WhatsApp ${WHATSAPP_LABEL}`}
+                >
+                  <span className="luxury-footer-phone-icon"><WhatsAppIcon /></span>
+                  <span className="luxury-footer-phone-text">
+                    <span className="luxury-footer-phone-label">WhatsApp Us</span>
+                    <span className="luxury-footer-phone-num">{WHATSAPP_LABEL}</span>
+                  </span>
+                </a>
+</div>
             </div>
 
             {/* Right Column: Luxury VIP Enquiry Card */}
@@ -626,9 +955,6 @@ export default function Landing() {
               <p className="copyright-text">
                 © {new Date().getFullYear()} Casagrand Premier Builder Limited. All Rights Reserved.
               </p>
-              <div className="luxury-rera-tag">
-                <span className="rera-shield">🛡️</span> TNRERA Registered Developer
-              </div>
             </div>
           </div>
         </div>
@@ -645,23 +971,13 @@ export default function Landing() {
           <PhoneRingingIcon />
         </a>
 
-        <button
-          type="button"
-          className="floating-side-tab enquire-tab"
-          onClick={() => openEnquiry("Get Project Details Instantly")}
-          aria-label="Enquire Now"
-          title="Enquire Now"
-        >
-          <span>ENQUIRE NOW</span>
-        </button>
-
         <a
-          href={`https://wa.me/${PHONE.replace("+", "")}?text=Hi,%20I'm%20interested%20in%20Casagrand%20properties.%20Please%20share%20details.`}
+          href={`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent("Hi, I'm interested in Casagrand properties (All Projects - NRI). Please share details.")}`}
           target="_blank"
           rel="noopener noreferrer"
           className="floating-side-tab whatsapp-tab"
-          aria-label="Chat with us on WhatsApp"
-          title="Chat with us on WhatsApp"
+          aria-label={`Chat with us on WhatsApp (${WHATSAPP_LABEL})`}
+          title={`Chat with us on WhatsApp (${WHATSAPP_LABEL})`}
         >
           <WhatsAppIcon />
         </a>
@@ -680,6 +996,7 @@ export default function Landing() {
         onClose={closeEnquiry}
         title={enquiryModal.title}
         projectName={enquiryModal.projectName}
+        brochure={enquiryModal.brochure}
       />
     </>
   );

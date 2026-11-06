@@ -5,15 +5,18 @@ import Lenis from "lenis";
 
 export default function SmoothScroll() {
   useEffect(() => {
+    // Respect users who turn off motion in their OS settings
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     // Initialize Lenis smooth scroll
+    // lerp-based glide: softer, more "premium" deceleration than a fixed duration
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.075,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.05,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.4,
       infinite: false,
     });
 
@@ -53,7 +56,8 @@ export default function SmoothScroll() {
         e.preventDefault();
         lenis.scrollTo(targetElement, {
           offset: -80, // Offset for fixed/sticky header
-          duration: 1.2,
+          duration: 1.6,
+          easing: (t) => 1 - Math.pow(1 - t, 4),
         });
       }
     };

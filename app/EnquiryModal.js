@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import CountryCodeSelect from "./CountryCodeSelect";
 
 const CloseIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#222" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -15,12 +16,48 @@ const CheckIcon = () => (
   </svg>
 );
 
-export default function EnquiryModal({ isOpen, onClose, title = "Get Project Details Instantly", projectName = "" }) {
+// Virtual visit slots (IST), 8 AM – 9 PM every hour
+export const TIME_SLOTS = Array.from({ length: 14 }, (_, i) => {
+  const h = 8 + i;
+  const label = `${((h + 11) % 12) + 1}:00 ${h < 12 ? "AM" : "PM"}`;
+  return label;
+});
+
+export const todayISO = () => {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+};
+
+const DownloadIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="7 10 12 15 17 10" />
+    <line x1="12" y1="15" x2="12" y2="3" />
+  </svg>
+);
+
+// Start a real file download without leaving the page
+const startDownload = (slug) => {
+  const a = document.createElement("a");
+  a.href = `/api/brochure?slug=${encodeURIComponent(slug)}`;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+};
+
+export default function EnquiryModal({ isOpen, onClose, title = "Book My Virtual Visit", projectName = "", brochure = null }) {
   const [sent, setSent] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
+    whatsappCountry: "+971",
+    whatsapp: "",
+    phoneCountry: "+971",
     phone: "",
     email: "",
+    date: "",
+    time: "",
   });
 
   useEffect(() => {
@@ -45,9 +82,13 @@ export default function EnquiryModal({ isOpen, onClose, title = "Get Project Det
 
   if (!isOpen) return null;
 
+  const isBrochure = Boolean(brochure);
+  const canDownload = isBrochure && brochure.available;
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setSent(true);
+    if (canDownload) startDownload(brochure.slug);
   };
 
   return (
@@ -59,7 +100,7 @@ export default function EnquiryModal({ isOpen, onClose, title = "Get Project Det
       }}
       role="dialog"
       aria-modal="true"
-      aria-label="Enquiry Form"
+      aria-label={title || "Enquiry Form"}
     >
       <div className="enquiry-modal-card" data-lenis-prevent>
         {/* Close Button */}
@@ -72,23 +113,62 @@ export default function EnquiryModal({ isOpen, onClose, title = "Get Project Det
           <CloseIcon />
         </button>
 
+        {/* Modal Header */}
+        <div className="enquiry-modal-header">
+          <span className="luxury-eyebrow">✦ CASAGRAND NRI PRIVILEGE DESK</span>
+          {projectName ? (
+            <p className="enquiry-modal-subtitle">
+              Express interest in <strong>Casagrand {projectName}</strong> for floor plans &amp; pricing.
+            </p>
+          ) : (
+            <p className="enquiry-modal-subtitle">
+              Fill in your details below to schedule your personalized virtual site visit.
+            </p>
+          )}
+        </div>
+
         {sent ? (
           <div className="enquiry-modal-success">
             <div className="enquiry-success-badge">
               <CheckIcon />
             </div>
-            <h2>Request Submitted!</h2>
-            <p>
-              Thank you for your interest. Our Casagrand property consultant will contact you shortly with floor plans, pricing sheets, and site visit details.
-            </p>
-            {projectName && (
+            {canDownload ? (
+              <>
+                <h2>Your Brochure Is Downloading</h2>
+                <p>
+                  The Casagrand {projectName} brochure should begin downloading now. If it doesn&apos;t, use the button below.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-gold enquiry-success-btn"
+                  onClick={() => startDownload(brochure.slug)}
+                >
+                  <DownloadIcon /> Download Again
+                </button>
+              </>
+            ) : isBrochure ? (
+              <>
+                <h2>Request Submitted!</h2>
+                <p>
+                  Thank you. Our property consultant will share the Casagrand {projectName} brochure with you on WhatsApp shortly.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>Request Submitted!</h2>
+                <p>
+                  Thank you for your interest. Our Casagrand property consultant will contact you shortly with floor plans, pricing sheets, and site visit details.
+                </p>
+              </>
+            )}
+            {projectName && !canDownload && (
               <div className="enquiry-project-tag">
                 Project: <strong>Casagrand {projectName}</strong>
               </div>
             )}
             <button
               type="button"
-              className="btn btn-gold enquiry-success-btn"
+              className={`btn enquiry-success-btn ${canDownload ? "btn-outline" : "btn-gold"}`}
               onClick={onClose}
             >
               Back to Properties
@@ -97,25 +177,48 @@ export default function EnquiryModal({ isOpen, onClose, title = "Get Project Det
         ) : (
           <form className="enquiry-modal-form" onSubmit={handleSubmit}>
             <div className="enquiry-input-group">
-              <label htmlFor="modal-name">Full Name *</label>
               <input
                 id="modal-name"
                 required
-                placeholder="e.g. Rahul Sharma"
+                aria-label="Full Name"
+                placeholder="Full Name *"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               />
             </div>
 
             <div className="enquiry-input-group">
-              <label htmlFor="modal-phone">Phone Number *</label>
               <div className="enquiry-phone-wrap">
-                <span className="phone-country-code">+91</span>
+                <CountryCodeSelect
+                  value={formData.whatsappCountry || "+971"}
+                  onChange={(val) => setFormData({ ...formData, whatsappCountry: val })}
+                  name="whatsappCountry"
+                />
+                <input
+                  id="modal-whatsapp"
+                  required
+                  type="tel"
+                  aria-label="WhatsApp Number"
+                  placeholder="WhatsApp Number *"
+                  value={formData.whatsapp}
+                  onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="enquiry-input-group">
+              <div className="enquiry-phone-wrap">
+                <CountryCodeSelect
+                  value={formData.phoneCountry || "+971"}
+                  onChange={(val) => setFormData({ ...formData, phoneCountry: val })}
+                  name="phoneCountry"
+                />
                 <input
                   id="modal-phone"
                   required
                   type="tel"
-                  placeholder="10-digit mobile number"
+                  aria-label="Phone Number"
+                  placeholder="Phone Number *"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 />
@@ -123,18 +226,56 @@ export default function EnquiryModal({ isOpen, onClose, title = "Get Project Det
             </div>
 
             <div className="enquiry-input-group">
-              <label htmlFor="modal-email">Email Address (Optional)</label>
               <input
                 id="modal-email"
+                required
                 type="email"
-                placeholder="name@example.com"
+                aria-label="Email Address"
+                placeholder="Email Address *"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />
             </div>
 
+            <div className="enquiry-datetime-row">
+              <div className="enquiry-input-group">
+                <input
+                  id="modal-date"
+                  required
+                  type={formData.date ? "date" : "text"}
+                  onFocus={(e) => {
+                    e.target.type = "date";
+                    try { e.target.showPicker?.(); } catch {}
+                  }}
+                  onBlur={(e) => {
+                    if (!e.target.value) e.target.type = "text";
+                  }}
+                  min={todayISO()}
+                  aria-label="Preferred Date"
+                  placeholder="Preferred Date *"
+                  value={formData.date}
+                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                />
+              </div>
+              <div className="enquiry-input-group">
+                <select
+                  id="modal-time"
+                  required
+                  aria-label="Preferred Time"
+                  className={formData.time ? "" : "is-placeholder"}
+                  value={formData.time}
+                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                >
+                  <option value="" disabled>Preferred Time *</option>
+                  {TIME_SLOTS.map((t) => (
+                    <option key={t} value={t}>{t} IST</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
               <button type="submit" className="btn btn-gold enquiry-submit-btn">
-                <span>Submit Enquiry</span>
+                <span>{canDownload ? "Download Brochure" : "Book My Virtual Visit"}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <polygon points="3 11 22 2 13 21 11 13 3 11" />
                 </svg>
