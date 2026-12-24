@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
+import { submitLead } from "./lead";
 import { projects, priceFilters, cities, featuredProjects, banners, heroSlides, stats, reviews } from "./data";
 
 // "3 & 4 BHK" -> "3 & 4 BHK Apartments" (villa labels already say "Villa")
@@ -11,6 +12,13 @@ const withUnitType = (bhk) => {
 };
 
 // "All" shows only the featured projects; a specific city shows every project in it.
+// card order: grouped by city, then price high → low within each city
+const CITY_ORDER = ["bangalore", "hyderabad", "chennai", "coimbatore", "pune"];
+const cityRank = (p) => {
+  const i = CITY_ORDER.indexOf((p.city || "").toLowerCase());
+  return i === -1 ? CITY_ORDER.length : i;
+};
+
 const inCity = (p, city) =>
   city === "All" ? featuredProjects.includes(p.name) : p.city.toLowerCase() === city.toLowerCase();
 import ProjectModal from "./ProjectModal";
@@ -90,8 +98,10 @@ const PHONE_LABEL = "+91 78710 41664";
 const WHATSAPP_NUM = "917871042370";
 const WHATSAPP_LABEL = "+91 78710 42370";
 
-function EnquiryForm({ title, button = "Request Instant Callback" }) {
+function EnquiryForm({ title, button = "Book a Virtual Site Visit" }) {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [waCountry, setWaCountry] = useState("+971");
   const [phoneCountry, setPhoneCountry] = useState("+971");
   const [date, setDate] = useState("");
@@ -117,9 +127,26 @@ function EnquiryForm({ title, button = "Request Instant Callback" }) {
   return (
     <form
       className="luxury-card-form"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        setSent(true);
+        if (sending) return;
+        const f = new FormData(e.currentTarget);
+        setSending(true);
+        setError("");
+        const result = await submitLead({
+          name: f.get("name"),
+          email: f.get("email"),
+          whatsappCountry: waCountry,
+          whatsapp: f.get("whatsapp"),
+          phoneCountry,
+          phone: f.get("phone"),
+          date,
+          time,
+          form: "Footer form",
+        });
+        setSending(false);
+        if (result.ok) setSent(true);
+        else setError("We couldn't submit your request right now. Please try again in a moment.");
       }}
     >
       <div className="form-field-group">
@@ -130,24 +157,6 @@ function EnquiryForm({ title, button = "Request Instant Callback" }) {
           placeholder="Full Name *"
           name="name"
         />
-      </div>
-
-      <div className="form-field-group">
-        <div className="phone-input-wrap">
-          <CountryCodeSelect
-            value={waCountry}
-            onChange={setWaCountry}
-            name="whatsappCountry"
-          />
-          <input
-            id="footer-whatsapp"
-            required
-            aria-label="WhatsApp Number"
-            placeholder="WhatsApp Number *"
-            name="whatsapp"
-            type="tel"
-          />
-        </div>
       </div>
 
       <div className="form-field-group">
@@ -179,47 +188,67 @@ function EnquiryForm({ title, button = "Request Instant Callback" }) {
         />
       </div>
 
-      <div className="footer-datetime-row">
+      <details className="enquiry-more-options footer-more-options">
+        <summary>More Options</summary>
         <div className="form-field-group">
-          <input
-            id="footer-date"
-            required
-            name="date"
-            type={date ? "date" : "text"}
-            onFocus={(e) => {
-              e.target.type = "date";
-              try { e.target.showPicker?.(); } catch {}
-            }}
-            onBlur={(e) => {
-              if (!e.target.value) e.target.type = "text";
-            }}
-            min={todayISO()}
-            aria-label="Preferred Date"
-            placeholder="Preferred Date *"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <div className="phone-input-wrap">
+            <CountryCodeSelect
+              value={waCountry}
+              onChange={setWaCountry}
+              name="whatsappCountry"
+            />
+            <input
+              id="footer-whatsapp"
+              aria-label="WhatsApp Number"
+              placeholder="WhatsApp Number"
+              name="whatsapp"
+              type="tel"
+            />
+          </div>
         </div>
-        <div className="form-field-group">
-          <select
-            id="footer-time"
-            required
-            name="time"
-            aria-label="Preferred Time"
-            className={time ? "" : "is-placeholder"}
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-          >
-            <option value="" disabled>Preferred Time *</option>
-            {TIME_SLOTS.map((t) => (
-              <option key={t} value={t}>{t} IST</option>
-            ))}
-          </select>
-        </div>
-      </div>
 
-      <button className="btn-gold-luxury" type="submit">
-        <span>{button}</span>
+        <div className="footer-datetime-row">
+          <div className="form-field-group">
+            <input
+              id="footer-date"
+              name="date"
+              type={date ? "date" : "text"}
+              onFocus={(e) => {
+                e.target.type = "date";
+                try { e.target.showPicker?.(); } catch {}
+              }}
+              onBlur={(e) => {
+                if (!e.target.value) e.target.type = "text";
+              }}
+              min={todayISO()}
+              aria-label="Preferred Date"
+              placeholder="Preferred Date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
+          <div className="form-field-group">
+            <select
+              id="footer-time"
+              name="time"
+              aria-label="Preferred Time"
+              className={time ? "" : "is-placeholder"}
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+            >
+              <option value="" disabled>Preferred Time</option>
+              {TIME_SLOTS.map((t) => (
+                <option key={t} value={t}>{t} IST</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </details>
+
+      {error && <p className="form-submit-error" role="alert">{error}</p>}
+
+      <button className="btn-gold-luxury" type="submit" disabled={sending}>
+        <span>{sending ? "Submitting…" : button}</span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <line x1="5" y1="12" x2="19" y2="12" />
           <polyline points="12 5 19 12 12 19" />
@@ -236,7 +265,7 @@ export default function Landing() {
   const [open, setOpen] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
   const [activeReviewDot, setActiveReviewDot] = useState(0);
-  const [enquiryModal, setEnquiryModal] = useState({ open: false, title: "Book My Virtual Visit", projectName: "", brochure: null });
+  const [enquiryModal, setEnquiryModal] = useState({ open: false, title: "Book a Virtual Site Visit", projectName: "", brochure: null });
   const reviewsSliderRef = useRef(null);
 
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
@@ -260,7 +289,7 @@ export default function Landing() {
   };
 
   // brochure: { slug, available } when the form was opened from a Brochure button
-  const openEnquiry = (title = "Book My Virtual Visit", projectName = "", brochure = null) => {
+  const openEnquiry = (title = "Book a Virtual Site Visit", projectName = "", brochure = null) => {
     setEnquiryModal({ open: true, title, projectName, brochure });
   };
   const closeEnquiry = () => {
@@ -317,6 +346,21 @@ export default function Landing() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Mobile only: open the virtual-visit form over the top of the page on first load
+  // (once per browsing session, so it doesn't reappear after being closed)
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 768px)").matches) return;
+    try {
+      if (sessionStorage.getItem("cg_auto_form")) return;
+    } catch {}
+    // mark as shown only when it actually opens (React dev mode runs effects twice)
+    const t = setTimeout(() => {
+      try { sessionStorage.setItem("cg_auto_form", "1"); } catch {}
+      openEnquiry("Book a Virtual Site Visit");
+    }, 1200);
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     // restarts whenever the slide changes, so a manual click gets a full 6s
     const t = setTimeout(() => setSlide((s) => (s + 1) % heroSlides.length), 6000);
@@ -336,6 +380,7 @@ export default function Landing() {
           ))
     )
     .sort((a, b) => {
+      if (cityRank(a) !== cityRank(b)) return cityRank(a) - cityRank(b);
       if (b.priceNum !== a.priceNum) return b.priceNum - a.priceNum;
       return (b.priceEndNum || 0) - (a.priceEndNum || 0);
     });
@@ -357,13 +402,13 @@ export default function Landing() {
             <button
               type="button"
               className="btn btn-gold btn-header-visit"
-              onClick={() => openEnquiry("Book My Virtual Visit from anywhere in the world")}
-              aria-label="Book My Virtual Visit from anywhere in the world"
-              title="Book My Virtual Visit from anywhere in the world"
+              onClick={() => openEnquiry("Book a Virtual Site Visit from anywhere in the world")}
+              aria-label="Book a Virtual Site Visit from anywhere in the world"
+              title="Book a Virtual Site Visit from anywhere in the world"
             >
-              <span className="btn-visit-top">Book My Virtual Visit</span>
+              <span className="btn-visit-top">Book a Virtual Site Visit</span>
               <span className="btn-visit-bottom">From Anywhere In The World</span>
-              <span className="btn-text-short">Virtual Visit</span>
+              <span className="btn-text-short">Virtual Site Visit</span>
             </button>
           </div>
         </div>
@@ -429,9 +474,11 @@ export default function Landing() {
                     <span className="city-dropdown-title">
                       {selectedCity === "All" ? "All Cities" : selectedCity}
                     </span>
-                    <span className="city-dropdown-badge">
-                      {projects.filter((p) => inCity(p, selectedCity)).length}
-                    </span>
+                    {selectedCity !== "All" && (
+                      <span className="city-dropdown-badge">
+                        {projects.filter((p) => inCity(p, selectedCity)).length}
+                      </span>
+                    )}
                   </div>
                   <svg
                     className={`city-dropdown-arrow ${cityDropdownOpen ? "open" : ""}`}
@@ -468,7 +515,7 @@ export default function Landing() {
                           <span className="city-opt-name">
                             {city === "All" ? "All Cities" : city}
                           </span>
-                          <span className="city-opt-count">{count}</span>
+                          {city !== "All" && <span className="city-opt-count">{count}</span>}
                         </button>
                       );
                     })}
@@ -494,9 +541,11 @@ export default function Landing() {
                     <span className="city-dropdown-title">
                       {selectedType === "All" ? "All Types" : selectedType === "Apartment" ? "Apartments" : "Villas"}
                     </span>
-                    <span className="city-dropdown-badge">
-                      {getTypeCount(selectedType)}
-                    </span>
+                    {selectedType !== "All" && (
+                      <span className="city-dropdown-badge">
+                        {getTypeCount(selectedType)}
+                      </span>
+                    )}
                   </div>
                   <svg
                     className={`city-dropdown-arrow ${typeDropdownOpen ? "open" : ""}`}
@@ -533,7 +582,7 @@ export default function Landing() {
                           <span className="city-opt-name">
                             {type === "All" ? "All Types" : type === "Apartment" ? "Apartments" : "Villas"}
                           </span>
-                          <span className="city-opt-count">{count}</span>
+                          {type !== "All" && <span className="city-opt-count">{count}</span>}
                         </button>
                       );
                     })}
@@ -657,6 +706,7 @@ export default function Landing() {
                     <img
                       src={x.image}
                       alt={x.name}
+                      style={x.imagePosition ? { objectPosition: x.imagePosition } : undefined}
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -671,10 +721,11 @@ export default function Landing() {
                         <PinIcon />
                         <span>{x.location}</span>
                       </div>
+                    </div>
 
-                      <div className="project-badge-brand">
-                        <span>CASAGRAND</span>
-                      </div>
+                    {/* Status tag — bottom-right corner of the image */}
+                    <div className={`project-badge-brand${/launch/i.test(displayStatus) ? " is-launch" : ""}`}>
+                      {displayStatus}
                     </div>
 
                     {/* Centered Quick View on Hover */}
@@ -735,10 +786,10 @@ export default function Landing() {
                       <button
                         type="button"
                         className="btn-card-enquire"
-                        onClick={() => openEnquiry(`Book My Virtual Visit - Casagrand ${x.name}`, x.name)}
+                        onClick={() => openEnquiry(`Book a Virtual Site Visit - Casagrand ${x.name}`, x.name)}
                       >
-                        <span className="card-btn-full">Book My Virtual Visit</span>
-                        <span className="card-btn-short">Virtual Visit</span>
+                        <span className="card-btn-full">Book a Virtual Site Visit</span>
+                        <span className="card-btn-short">Virtual Site Visit</span>
                         <ArrowUpRightIcon />
                       </button>
                     </div>

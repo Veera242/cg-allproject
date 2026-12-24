@@ -37,11 +37,11 @@ export default function NriCornerPage() {
   const [openFaq, setOpenFaq] = useState(0);
   const [enquiryModal, setEnquiryModal] = useState({
     open: false,
-    title: "Book My Virtual Visit",
+    title: "Book a Virtual Site Visit",
     projectName: "NRI Corner Consultation",
   });
 
-  const openEnquiry = (title = "Book My Virtual Visit", projectName = "NRI Corner Consultation") => {
+  const openEnquiry = (title = "Book a Virtual Site Visit", projectName = "NRI Corner Consultation") => {
     setEnquiryModal({ open: true, title, projectName });
   };
 
@@ -62,13 +62,13 @@ export default function NriCornerPage() {
             <button
               type="button"
               className="btn btn-gold btn-header-visit"
-              onClick={() => openEnquiry("Book My Virtual Visit - NRI Corner")}
-              aria-label="Book My Virtual Visit"
-              title="Book My Virtual Visit from anywhere in the world"
+              onClick={() => openEnquiry("Book a Virtual Site Visit - NRI Corner")}
+              aria-label="Book a Virtual Site Visit"
+              title="Book a Virtual Site Visit from anywhere in the world"
             >
-              <span className="btn-visit-top">Book My Virtual Visit</span>
+              <span className="btn-visit-top">Book a Virtual Site Visit</span>
               <span className="btn-visit-bottom">From Anywhere In The World</span>
-              <span className="btn-text-short">Virtual Visit</span>
+              <span className="btn-text-short">Virtual Site Visit</span>
             </button>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function NriCornerPage() {
       {/* Enquiry Modal */}
       <EnquiryModal
         isOpen={enquiryModal.open}
-        onClose={() => setEnquiryModal({ open: false, title: "Book My Virtual Visit", projectName: "" })}
+        onClose={() => setEnquiryModal({ open: false, title: "Book a Virtual Site Visit", projectName: "" })}
         title={enquiryModal.title}
         projectName={enquiryModal.projectName}
       />

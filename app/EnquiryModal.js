@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import CountryCodeSelect from "./CountryCodeSelect";
+import { submitLead } from "./lead";
 
 const CloseIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#222" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -47,8 +48,10 @@ const startDownload = (slug) => {
   a.remove();
 };
 
-export default function EnquiryModal({ isOpen, onClose, title = "Book My Virtual Visit", projectName = "", brochure = null }) {
+export default function EnquiryModal({ isOpen, onClose, title = "Book a Virtual Site Visit", projectName = "", brochure = null }) {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     whatsappCountry: "+971",
@@ -63,6 +66,7 @@ export default function EnquiryModal({ isOpen, onClose, title = "Book My Virtual
   useEffect(() => {
     if (!isOpen) {
       setSent(false);
+      setError("");
       return;
     }
 
@@ -85,10 +89,22 @@ export default function EnquiryModal({ isOpen, onClose, title = "Book My Virtual
   const isBrochure = Boolean(brochure);
   const canDownload = isBrochure && brochure.available;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    if (sending) return;
+    setSending(true);
+    setError("");
+    const result = await submitLead({ ...formData, projectName, form: canDownload || isBrochure ? "Brochure download" : title || "Book a Virtual Site Visit" });
+    setSending(false);
+    // the brochure is delivered even if the CRM call fails
     if (canDownload) startDownload(brochure.slug);
+    if (result.ok) {
+      setSent(true);
+    } else if (canDownload) {
+      setSent(true);
+    } else {
+      setError("We couldn't submit your request right now. Please try again in a moment.");
+    }
   };
 
   return (
@@ -116,6 +132,7 @@ export default function EnquiryModal({ isOpen, onClose, title = "Book My Virtual
         {/* Modal Header */}
         <div className="enquiry-modal-header">
           <span className="luxury-eyebrow">✦ CASAGRAND NRI PRIVILEGE DESK</span>
+          {!isBrochure && <h2>Book a Virtual Site Visit</h2>}
           {projectName ? (
             <p className="enquiry-modal-subtitle">
               Express interest in <strong>Casagrand {projectName}</strong> for floor plans &amp; pricing.
@@ -190,25 +207,6 @@ export default function EnquiryModal({ isOpen, onClose, title = "Book My Virtual
             <div className="enquiry-input-group">
               <div className="enquiry-phone-wrap">
                 <CountryCodeSelect
-                  value={formData.whatsappCountry || "+971"}
-                  onChange={(val) => setFormData({ ...formData, whatsappCountry: val })}
-                  name="whatsappCountry"
-                />
-                <input
-                  id="modal-whatsapp"
-                  required
-                  type="tel"
-                  aria-label="WhatsApp Number"
-                  placeholder="WhatsApp Number *"
-                  value={formData.whatsapp}
-                  onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="enquiry-input-group">
-              <div className="enquiry-phone-wrap">
-                <CountryCodeSelect
                   value={formData.phoneCountry || "+971"}
                   onChange={(val) => setFormData({ ...formData, phoneCountry: val })}
                   name="phoneCountry"
@@ -237,45 +235,67 @@ export default function EnquiryModal({ isOpen, onClose, title = "Book My Virtual
               />
             </div>
 
-            <div className="enquiry-datetime-row">
+            <details className="enquiry-more-options">
+              <summary>More Options</summary>
               <div className="enquiry-input-group">
-                <input
-                  id="modal-date"
-                  required
-                  type={formData.date ? "date" : "text"}
-                  onFocus={(e) => {
-                    e.target.type = "date";
-                    try { e.target.showPicker?.(); } catch {}
-                  }}
-                  onBlur={(e) => {
-                    if (!e.target.value) e.target.type = "text";
-                  }}
-                  min={todayISO()}
-                  aria-label="Preferred Date"
-                  placeholder="Preferred Date *"
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                />
+                <div className="enquiry-phone-wrap">
+                  <CountryCodeSelect
+                    value={formData.whatsappCountry || "+971"}
+                    onChange={(val) => setFormData({ ...formData, whatsappCountry: val })}
+                    name="whatsappCountry"
+                  />
+                  <input
+                    id="modal-whatsapp"
+                    type="tel"
+                    aria-label="WhatsApp Number"
+                    placeholder="WhatsApp Number"
+                    value={formData.whatsapp}
+                    onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                  />
+                </div>
               </div>
-              <div className="enquiry-input-group">
-                <select
-                  id="modal-time"
-                  required
-                  aria-label="Preferred Time"
-                  className={formData.time ? "" : "is-placeholder"}
-                  value={formData.time}
-                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                >
-                  <option value="" disabled>Preferred Time *</option>
-                  {TIME_SLOTS.map((t) => (
-                    <option key={t} value={t}>{t} IST</option>
-                  ))}
-                </select>
-              </div>
-            </div>
 
-              <button type="submit" className="btn btn-gold enquiry-submit-btn">
-                <span>{canDownload ? "Download Brochure" : "Book My Virtual Visit"}</span>
+              <div className="enquiry-datetime-row">
+                <div className="enquiry-input-group">
+                  <input
+                    id="modal-date"
+                    type={formData.date ? "date" : "text"}
+                    onFocus={(e) => {
+                      e.target.type = "date";
+                      try { e.target.showPicker?.(); } catch {}
+                    }}
+                    onBlur={(e) => {
+                      if (!e.target.value) e.target.type = "text";
+                    }}
+                    min={todayISO()}
+                    aria-label="Preferred Date"
+                    placeholder="Preferred Date"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  />
+                </div>
+                <div className="enquiry-input-group">
+                  <select
+                    id="modal-time"
+                    aria-label="Preferred Time"
+                    className={formData.time ? "" : "is-placeholder"}
+                    value={formData.time}
+                    onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                  >
+                    <option value="" disabled>Preferred Time</option>
+                    {TIME_SLOTS.map((t) => (
+                      <option key={t} value={t}>{t} IST</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+            </details>
+
+              {error && <p className="form-submit-error" role="alert">{error}</p>}
+
+              <button type="submit" className="btn btn-gold enquiry-submit-btn" disabled={sending}>
+                <span>{sending ? "Submitting…" : canDownload ? "Download Brochure" : "Book a Virtual Site Visit"}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <polygon points="3 11 22 2 13 21 11 13 3 11" />
                 </svg>

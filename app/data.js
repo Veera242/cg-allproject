@@ -1,7 +1,7 @@
 // All project data accurately extracted from https://casagrandnri.com/
 // Prices show exact starting to end price ranges and direct developer rates.
 
-export const cities = ["All", "Chennai", "Coimbatore", "Bangalore", "Pune", "Hyderabad"];
+export const cities = ["All", "Bangalore", "Hyderabad", "Chennai", "Pune", "Coimbatore"];
 
 // Only these projects appear under "All Cities"; the rest show when a city is picked.
 export const featuredProjects = ["Moon Dance", "Vienna", "Vybe", "Ascentia"];
@@ -13,17 +13,18 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - LB Road, Adyar",
     "area": "LB Road, Adyar",
-    "price": "₹ 5.10 Cr - ₹ 10.52 Cr",
-    "priceNum": 510,
-    "priceEndNum": 1052,
+    "price": "₹ 3.24 Cr - ₹ 10 Cr",
+    "priceNum": 324,
+    "priceEndNum": 1000,
     "sqftPrice": "₹ 20999/ Sqft",
     "meta": "3 & 4 BHK Apts · Premium Apartment",
     "bhk": "3 & 4 BHK",
     "type": "Apartment",
     "status": "New Launch",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/08/Vienna-Feature.png",
+    "image": "/images/projects/vienna-1.jpg",
+    "imagePosition": "center 50%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/08/Vienna-Feature.png"
+      "/images/projects/vienna-1.jpg"
     ],
     "landmarks": [
       {
@@ -47,7 +48,7 @@ export const projects = [
     "video": "https://youtu.be/ntg2wOYLhfk",
     "fullName": "Casagrand Vienna",
     "tagline": "Sea-View Homes",
-    "startingPrice": "₹5.10 Cr"
+    "startingPrice": "₹3.24 Cr"
   },
   {
     "name": "Vybe",
@@ -55,17 +56,18 @@ export const projects = [
     "city": "Hyderabad",
     "location": "South Hyderabad - Near Rajendra Nagar",
     "area": "Near Rajendra Nagar",
-    "price": "₹ 4.40 Cr - ₹ 7.35 Cr",
-    "priceNum": 440,
-    "priceEndNum": 735,
-    "sqftPrice": "₹ 4.40 Cr",
+    "price": "₹ 3.96 Cr - ₹ 6.52 Cr",
+    "priceNum": 396,
+    "priceEndNum": 652,
+    "sqftPrice": "₹ 3.96 Cr",
     "meta": "5 BHK Villa",
     "bhk": "5 BHK Villa",
     "type": "Villa",
     "status": "New Launch",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/04/feature-vybe.jpg",
+    "image": "/images/projects/vybe-1.jpg",
+    "imagePosition": "center 55%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/04/feature-vybe.jpg"
+      "/images/projects/vybe-1.jpg"
     ],
     "landmarks": [
       {
@@ -89,25 +91,26 @@ export const projects = [
     "video": "https://youtu.be/3t-5s2F19Fg?si=yffWzWahxbacE9Rr",
     "fullName": "Casagrand Vybe",
     "tagline": "93 Amenities on 35 Acres",
-    "startingPrice": "₹4.40 Cr"
+    "startingPrice": "₹3.96 Cr"
   },
   {
     "name": "Crestwood",
     "slug": "crestwood",
     "city": "Hyderabad",
-    "location": "North Hyderabad - Near Dundigal",
-    "area": "Near Dundigal",
-    "price": "₹ 3.58 Cr - ₹ 3.64 Cr",
-    "priceNum": 358,
-    "priceEndNum": 364,
-    "sqftPrice": "₹ 3.58Cr",
+    "location": "North Hyderabad - Near Medchal",
+    "area": "Near Medchal",
+    "price": "₹ 3.40 Cr - ₹ 3.46 Cr",
+    "priceNum": 340,
+    "priceEndNum": 346,
+    "sqftPrice": "₹ 3.40 Cr",
     "meta": "5 BHK Villa",
     "bhk": "5 BHK Villa",
     "type": "Villa",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/01/Crestwood.jpg",
+    "image": "/images/projects/crestwood-1.jpg",
+    "imagePosition": "center 68%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/01/Crestwood.jpg"
+      "/images/projects/crestwood-1.jpg"
     ],
     "landmarks": [
       {
@@ -131,7 +134,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=It-003V1s3Q",
     "fullName": "Casagrand Crestwood",
     "tagline": "130 Villas on 12 Acres",
-    "startingPrice": "₹3.58 Cr"
+    "startingPrice": "₹3.40 Cr"
   },
   {
     "name": "Orchid Phase 2 Villa",
@@ -139,17 +142,18 @@ export const projects = [
     "city": "Coimbatore",
     "location": "East Coimbatore - Kannampalayam",
     "area": "Kannampalayam",
-    "price": "₹ 1.78 Cr - ₹ 2.35 Cr",
-    "priceNum": 178,
-    "priceEndNum": 235,
-    "sqftPrice": "₹ 1.78 Cr",
+    "price": "₹ 1.61 Cr",
+    "priceNum": 161,
+    "priceEndNum": null,
+    "sqftPrice": "₹ 1.61 Cr",
     "meta": "3 & 4 BHK Villas · Luxury Classical Villa",
     "bhk": "3 & 4 BHK Villas",
     "type": "Villa",
     "status": "Ongoing",
-    "image": "/images/orchids-phase2-villa-elevation.webp",
+    "image": "/images/projects/orchards-villa-1.jpg",
+    "imagePosition": "center 72%",
     "images": [
-      "/images/orchids-phase2-villa-elevation.webp"
+      "/images/projects/orchards-villa-1.jpg"
     ],
     "landmarks": [
       {
@@ -173,7 +177,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=z7p5fVKkbf8",
     "fullName": "Casagrand Orchards Phase II Villa",
     "tagline": "115 Villas on 9.52 Acres",
-    "startingPrice": "₹1.78 Cr"
+    "startingPrice": "₹1.61 Cr"
   },
   {
     "name": "Evon",
@@ -181,17 +185,18 @@ export const projects = [
     "city": "Hyderabad",
     "location": "North Hyderabad - Kompally",
     "area": "Kompally",
-    "price": "₹ 1.72 Cr - ₹ 2.37 Cr",
-    "priceNum": 172,
-    "priceEndNum": 237,
+    "price": "₹ 1.55 Cr - ₹ 2.13 Cr",
+    "priceNum": 155,
+    "priceEndNum": 213,
     "sqftPrice": "₹ 7599 / Sqft",
     "meta": "3 & 4 BHK Apartments",
     "bhk": "3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2025/04/Main-Entrance-9K-min-scaled-1-500x300.webp",
+    "image": "/images/projects/evon-1.jpg",
+    "imagePosition": "center 78%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2025/04/Main-Entrance-9K-min-scaled-1-500x300.webp"
+      "/images/projects/evon-1.jpg"
     ],
     "landmarks": [
       {
@@ -215,7 +220,7 @@ export const projects = [
     "video": "https://youtu.be/ME14UIKnRi8",
     "fullName": "Casagrand Evon",
     "tagline": "100 Amenities",
-    "startingPrice": "₹1.72 Cr"
+    "startingPrice": "₹1.55 Cr"
   },
   {
     "name": "Estancia",
@@ -223,17 +228,18 @@ export const projects = [
     "city": "Bangalore",
     "location": "North Bangalore - Yelahanka",
     "area": "Yelahanka",
-    "price": "₹ 1.69 Cr - ₹ 2.56 Cr",
-    "priceNum": 169,
-    "priceEndNum": 256,
+    "price": "₹ 1.52 Cr - ₹ 2.30 Cr",
+    "priceNum": 152,
+    "priceEndNum": 230,
     "sqftPrice": "₹ 8099 / Sqft",
     "meta": "3 & 4 BHK Apartments",
     "bhk": "3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2025/09/Untitled-design-11.png",
+    "image": "/images/projects/estancia-1.jpg",
+    "imagePosition": "center 40%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2025/09/Untitled-design-11.png"
+      "/images/projects/estancia-1.jpg"
     ],
     "landmarks": [
       {
@@ -257,7 +263,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=LCiA3j8SpW4",
     "fullName": "Casagrand Estancia",
     "tagline": "22,500 Sq.ft Clubhouse",
-    "startingPrice": "₹1.69 Cr"
+    "startingPrice": "₹1.52 Cr"
   },
   {
     "name": "Glenmere",
@@ -266,18 +272,19 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - OMR, Thaiyur",
     "area": "OMR, Thaiyur",
-    "price": "₹ 1.57 Cr - ₹ 2.01 Cr",
-    "priceNum": 157,
-    "priceEndNum": 201,
-    "sqftPrice": "₹ 1.57 Cr",
+    "price": "₹ 1.42 Cr - ₹ 1.83 Cr",
+    "priceNum": 142,
+    "priceEndNum": 183,
+    "sqftPrice": "₹ 1.42 Cr",
     "meta": "3 BHK Villas · Contemporary Luxury Villas",
     "bhk": "3 BHK Villas",
     "tagline": "65% Open Spaces",
     "type": "Villa",
     "status": "Ongoing",
-    "image": "/images/glenmere-elevation.jpg",
+    "image": "/images/projects/glenmere-1.jpg",
+    "imagePosition": "center 35%",
     "images": [
-      "/images/glenmere-elevation.jpg"
+      "/images/projects/glenmere-1.jpg"
     ],
     "landmarks": [
       {
@@ -299,7 +306,7 @@ export const projects = [
     "rera": "TNRERA/35/BLG/0085/2026",
     "brochure": "https://casagrandnri.com/wp-content/uploads/2026/03/Glenmere-Brochure-New-Low.pdf",
     "video": "https://www.youtube.com/watch?v=VngoO-jjlWc",
-    "startingPrice": "₹ 1.57 Cr"
+    "startingPrice": "₹1.42 Cr"
   },
   {
     "name": "Mandarin",
@@ -307,17 +314,18 @@ export const projects = [
     "city": "Hyderabad",
     "location": "West Hyderabad - Miyapur",
     "area": "Miyapur",
-    "price": "₹ 1.52 Cr - ₹ 2.40 Cr",
-    "priceNum": 152,
-    "priceEndNum": 240,
+    "price": "₹ 1.36 Cr - ₹ 2.16 Cr",
+    "priceNum": 136,
+    "priceEndNum": 216,
     "sqftPrice": "₹ 6749/Sqft",
     "meta": "3 & 4 BHK Apartments",
     "bhk": "3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/02/view1-2-day-scaled-1-500x300.webp",
+    "image": "/images/projects/mandarin-1.jpg",
+    "imagePosition": "center 62%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/02/view1-2-day-scaled-1-500x300.webp"
+      "/images/projects/mandarin-1.jpg"
     ],
     "landmarks": [
       {
@@ -341,7 +349,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=cbAWZ0ROotw",
     "fullName": "Casagrand Mandarin",
     "tagline": "41,000 Sq.ft Clubhouse",
-    "startingPrice": "₹1.52 Cr"
+    "startingPrice": "₹1.36 Cr"
   },
   {
     "name": "Casablanca",
@@ -349,17 +357,20 @@ export const projects = [
     "city": "Bangalore",
     "location": "South Bangalore - Off Kanakapura Road",
     "area": "Off Kanakapura Road",
-    "price": "₹ 1.44 Cr - ₹ 3.89 Cr",
-    "priceNum": 144,
-    "priceEndNum": 389,
+    "price": "₹ 1.30 Cr - ₹ 3.69 Cr",
+    "priceNum": 130,
+    "priceEndNum": 369,
     "sqftPrice": "₹ 8549 / Sqft",
     "meta": "2, 3, 4 BHK Apartments | 5 BHK Floor Villa & Pent House",
     "bhk": "2, 3 & 4 BHK",
     "type": "Villa",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2024/05/Elevation-View-Dusk-500x300.jpg",
+    "image": "/images/projects/casablanca-1.jpg",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2024/05/Elevation-View-Dusk-500x300.jpg"
+      "/images/projects/casablanca-1.jpg",
+      "/images/projects/casablanca-2.jpg",
+      "/images/projects/casablanca-3.jpg",
+      "/images/projects/casablanca-4.jpg"
     ],
     "landmarks": [
       {
@@ -383,7 +394,7 @@ export const projects = [
     "video": "https://youtu.be/9nuv-TX7SCw",
     "fullName": "Casagrand Casablanca",
     "tagline": "88% Open Space",
-    "startingPrice": "₹78 Lakhs"
+    "startingPrice": "₹1.30 Cr"
   },
   {
     "name": "Hennessy",
@@ -391,17 +402,18 @@ export const projects = [
     "city": "Hyderabad",
     "location": "North Hyderabad - Kompally",
     "area": "Kompally",
-    "price": "₹ 1.35 Cr - ₹ 1.98 Cr",
-    "priceNum": 135,
-    "priceEndNum": 198,
+    "price": "₹ 1.21 Cr - ₹ 1.78 Cr",
+    "priceNum": 121,
+    "priceEndNum": 178,
     "sqftPrice": "₹ 6599/Sqft",
     "meta": "3 & 4 BHK Apts · Premium Apartment",
     "bhk": "3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/04/v1-day-500x300.jpg",
+    "image": "/images/projects/hennessy-1.jpg",
+    "imagePosition": "center 55%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/04/v1-day-500x300.jpg"
+      "/images/projects/hennessy-1.jpg"
     ],
     "landmarks": [
       {
@@ -425,7 +437,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=B_teLJ40NN8",
     "fullName": "Casagrand Hennessy",
     "tagline": "Only 213 Homes",
-    "startingPrice": "₹1.35 Cr"
+    "startingPrice": "₹1.21 Cr"
   },
   {
     "name": "Ascentia",
@@ -433,17 +445,18 @@ export const projects = [
     "city": "Coimbatore",
     "location": "Coimbatore - Saravanampatti",
     "area": "Saravanampatti",
-    "price": "₹ 1.30 Cr - ₹ 1.46 Cr",
-    "priceNum": 130,
-    "priceEndNum": 146,
+    "price": "₹ 1.17 Cr - ₹ 1.32 Cr",
+    "priceNum": 117,
+    "priceEndNum": 132,
     "sqftPrice": "₹ 6299 / Sqft",
     "meta": "3 BHK Apts · Premium Apartment",
     "bhk": "3 BHK",
     "type": "Apartment",
     "status": "New Launch",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/03/Ascentia-Feature-image.png",
+    "image": "/images/projects/ascentia-elevation.jpg",
+    "imagePosition": "center 48%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/03/Ascentia-Feature-image.png"
+      "/images/projects/ascentia-elevation.jpg"
     ],
     "landmarks": [
       {
@@ -467,7 +480,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=6qgP2BGlRG4",
     "fullName": "Casagrand Ascentia",
     "tagline": "51 World-Class Amenities",
-    "startingPrice": "₹1.30 Cr"
+    "startingPrice": "₹1.17 Cr"
   },
   {
     "name": "Caladium",
@@ -475,17 +488,18 @@ export const projects = [
     "city": "Pune",
     "location": "Pune - Upper Kharadi",
     "area": "Upper Kharadi",
-    "price": "₹ 1.26 Cr - ₹ 1.89 Cr",
-    "priceNum": 126,
-    "priceEndNum": 189,
-    "sqftPrice": "₹ 1.26 Cr",
+    "price": "₹ 1.13 Cr - ₹ 1.70 Cr",
+    "priceNum": 113,
+    "priceEndNum": 170,
+    "sqftPrice": "₹ 1.13 Cr",
     "meta": "2 & 3 BHK Apts · Premium Apartment",
     "bhk": "2 & 3 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2025/07/Untitled-design-47.png",
+    "image": "/images/projects/caladium-front.jpg",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2025/07/Untitled-design-47.png"
+      "/images/projects/caladium-front.jpg",
+      "/images/projects/caladium-hover.jpg"
     ],
     "landmarks": [
       {
@@ -509,7 +523,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=aR74le2OvPU",
     "fullName": "Casagrand Caladium",
     "tagline": "Only 4 Homes per Core",
-    "startingPrice": "₹1.26 Cr"
+    "startingPrice": "₹1.13 Cr"
   },
   {
     "name": "Mercury",
@@ -517,17 +531,18 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Perambur",
     "area": "Perambur",
-    "price": "₹ 1.19 Cr - ₹ 4.01 Cr",
-    "priceNum": 119,
-    "priceEndNum": 401,
+    "price": "₹ 1.07 Cr - ₹ 3.81 Cr",
+    "priceNum": 107,
+    "priceEndNum": 381,
     "sqftPrice": "₹ 7749/Sqft",
     "meta": "2, 3 & 4 BHK - 5 BHK Floor Villa",
     "bhk": "2, 3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2025/03/Feature-Images.jpg",
+    "image": "/images/projects/mercury-1.jpg",
+    "imagePosition": "center 45%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2025/03/Feature-Images.jpg"
+      "/images/projects/mercury-1.jpg"
     ],
     "landmarks": [
       {
@@ -551,7 +566,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=AhtJvnD5L0w",
     "fullName": "Casagrand Mercury",
     "tagline": "2 km to Metro",
-    "startingPrice": "₹1.19 Cr"
+    "startingPrice": "₹1.07 Cr"
   },
   {
     "name": "Aquagrove",
@@ -559,17 +574,19 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Madhavaram",
     "area": "Madhavaram",
-    "price": "₹ 1.04 Cr - ₹ 2.12 Cr",
-    "priceNum": 104,
-    "priceEndNum": 212,
+    "price": "₹ 93 L - ₹ 1.91 Cr",
+    "priceNum": 93,
+    "priceEndNum": 191,
     "sqftPrice": "₹ 6599/Sqft",
     "meta": "2, 3 & 4 BHK Apts · Premium Apartment",
     "bhk": "2, 3 & 4 BHK",
     "type": "Apartment",
     "status": "New Launch",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/05/Feature-c1-Night.png",
+    "image": "/images/projects/aquagrove-aerial.jpg",
+    "imagePosition": "center 40%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/05/Feature-c1-Night.png"
+      "/images/projects/aquagrove-pool.jpg",
+      "/images/projects/aquagrove-aerial.jpg"
     ],
     "landmarks": [
       {
@@ -593,7 +610,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=QP1d62s2jF0&t=3s",
     "fullName": "Casagrand Aquagrove",
     "tagline": "95+ Amenities",
-    "startingPrice": "₹1.04 Cr"
+    "startingPrice": "₹93 L"
   },
   {
     "name": "Ventra",
@@ -601,17 +618,18 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Kattupakkam",
     "area": "Kattupakkam",
-    "price": "₹ 1.01 Cr - ₹ 3.37 Cr",
-    "priceNum": 101,
-    "priceEndNum": 337,
+    "price": "₹ 91 L - ₹ 3.20 Cr",
+    "priceNum": 91,
+    "priceEndNum": 320,
     "sqftPrice": "₹ 7399 / Sqft",
     "meta": "2, 3, 4 BHK Apts & 4 BHK Floor Villa",
     "bhk": "2, 3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/04/C4.png",
+    "image": "/images/projects/ventra-1.jpg",
+    "imagePosition": "center 22%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/04/C4.png"
+      "/images/projects/ventra-1.jpg"
     ],
     "landmarks": [
       {
@@ -635,7 +653,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=taLjdlTpfUk",
     "fullName": "Casagrand Ventra",
     "tagline": "8,500 Sq.ft Club",
-    "startingPrice": "₹1.01 Cr"
+    "startingPrice": "₹91 L"
   },
   {
     "name": "Osaka",
@@ -643,17 +661,20 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Near Porur",
     "area": "Near Porur",
-    "price": "₹ 96 L - ₹ 1.67 Cr",
-    "priceNum": 96,
-    "priceEndNum": 167,
+    "price": "₹ 91 L - ₹ 1.51 Cr",
+    "priceNum": 91,
+    "priceEndNum": 151,
     "sqftPrice": "₹ 5599/Sqft",
     "meta": "2,3 and 4 BHK Apts · Premium Apartment",
     "bhk": "2, 3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2025/07/Road-Cam-scaled_372x202.jpg",
+    "image": "/images/projects/osaka-1.jpg",
+    "imagePosition": "center 45%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2025/07/Road-Cam-scaled_372x202.jpg"
+      "/images/projects/osaka-1.jpg",
+      "/images/projects/osaka-2.jpg",
+      "/images/projects/osaka-3.jpg"
     ],
     "landmarks": [
       {
@@ -677,7 +698,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=GKqETLQ4YEM",
     "fullName": "Casagrand Osaka",
     "tagline": "1.75-Acre Park",
-    "startingPrice": "₹96 Lakhs"
+    "startingPrice": "₹91 L"
   },
   {
     "name": "Jarvis",
@@ -685,17 +706,20 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Near TCS Siruseri, OMR",
     "area": "Near TCS Siruseri, OMR",
-    "price": "₹ 89 L - ₹ 1.39 Cr",
-    "priceNum": 89,
-    "priceEndNum": 139,
+    "price": "₹ 80 L - ₹ 1.25 Cr",
+    "priceNum": 80,
+    "priceEndNum": 125,
     "sqftPrice": "₹ 4649 / Sqft",
     "meta": "3 & 4 BHK Apartments",
     "bhk": "3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2025/04/ENTRY-PORTAL-GATE-VIEW-scaled-1-500x300.webp",
+    "image": "/images/projects/jarvis-1.jpg",
+    "imagePosition": "center 55%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2025/04/ENTRY-PORTAL-GATE-VIEW-scaled-1-500x300.webp"
+      "/images/projects/jarvis-1.jpg",
+      "/images/projects/jarvis-2.jpg",
+      "/images/projects/jarvis-3.jpg"
     ],
     "landmarks": [
       {
@@ -719,7 +743,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=hsSMZNwS9WA",
     "fullName": "Casagrand Jarvis",
     "tagline": "100+ Amenities",
-    "startingPrice": "₹89 Lakhs"
+    "startingPrice": "₹80 L"
   },
   {
     "name": "Moon Dance",
@@ -727,17 +751,18 @@ export const projects = [
     "city": "Bangalore",
     "location": "South West Bangalore - Off Mysore Road",
     "area": "Off Mysore Road",
-    "price": "₹ 89 L - ₹ 1.33 Cr",
-    "priceNum": 89,
-    "priceEndNum": 133,
+    "price": "₹ 80 L - ₹ 1.19 Cr",
+    "priceNum": 80,
+    "priceEndNum": 119,
     "sqftPrice": "₹ 5899/Sqft",
     "meta": "2 & 3 BHK Apts · Premium Apartment",
     "bhk": "2 & 3 BHK",
     "type": "Apartment",
     "status": "New Launch",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/05/Feature-Moon.png",
+    "image": "/images/projects/moondance-1.jpg",
+    "imagePosition": "center 58%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/05/Feature-Moon.png"
+      "/images/projects/moondance-1.jpg"
     ],
     "landmarks": [
       {
@@ -761,7 +786,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=8HN7fPAjvl4&t=1s",
     "fullName": "Casagrand Moon Dance",
     "tagline": "Low-Rise Living",
-    "startingPrice": "₹89 Lakhs"
+    "startingPrice": "₹80 L"
   },
   {
     "name": "Estoria",
@@ -769,17 +794,20 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Kelambakkam-Vandalur Rd",
     "area": "Kelambakkam-Vandalur Rd",
-    "price": "₹ 78 L - ₹ 95 L",
-    "priceNum": 78,
-    "priceEndNum": 95,
+    "price": "₹ 70 L - ₹ 85 L",
+    "priceNum": 70,
+    "priceEndNum": 85,
     "sqftPrice": "₹ 5149 / Sqft",
     "meta": "2 & 3 BHK Apts · Premium Apartment",
     "bhk": "2 & 3 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/04/Estoria-Feature-image.png",
+    "image": "/images/projects/estoria-1.jpg",
+    "imagePosition": "center 72%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/04/Estoria-Feature-image.png"
+      "/images/projects/estoria-1.jpg",
+      "/images/projects/estoria-2.jpg",
+      "/images/projects/estoria-3.jpg"
     ],
     "landmarks": [
       {
@@ -803,7 +831,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=EOmRymQa66k",
     "fullName": "Casagrand Estoria",
     "tagline": "11,500 Sq.ft Clubhouse",
-    "startingPrice": "₹78 Lakhs"
+    "startingPrice": "₹70 L"
   },
   {
     "name": "Celest",
@@ -811,17 +839,19 @@ export const projects = [
     "city": "Coimbatore",
     "location": "East Coimbatore - Sulur",
     "area": "Sulur",
-    "price": "₹ 78 L - ₹ 80 L",
-    "priceNum": 78,
-    "priceEndNum": 80,
+    "price": "₹ 70 L - ₹ 72 L",
+    "priceNum": 70,
+    "priceEndNum": 72,
     "sqftPrice": "₹ 5249 / Sqft",
     "meta": "3 BHK Apts · Podium Lifestyle Community",
     "bhk": "3 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "/images/celest-elevation.webp",
+    "image": "/images/projects/celest-1.jpg",
+    "imagePosition": "center 60%",
     "images": [
-      "/images/celest-elevation.webp"
+      "/images/projects/celest-1.jpg",
+      "/images/projects/celest-2.jpg"
     ],
     "landmarks": [
       {
@@ -845,7 +875,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=n9jFNR6JrQI",
     "fullName": "Casagrand Celest",
     "tagline": "66% Open Space",
-    "startingPrice": "₹78 L"
+    "startingPrice": "₹70 L"
   },
   {
     "name": "Zodiac",
@@ -853,17 +883,18 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Mogappair",
     "area": "Mogappair",
-    "price": "₹ 77 L - ₹ 1.65 Cr",
-    "priceNum": 77,
-    "priceEndNum": 165,
+    "price": "₹ 70 L - ₹ 1.49 Cr",
+    "priceNum": 70,
+    "priceEndNum": 149,
     "sqftPrice": "₹ 5799 / Sqft",
     "meta": "2, 3 & 4 BHK Apts · Premium Apartment",
     "bhk": "2, 3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/04/zodiac-Feature1.png",
+    "image": "/images/projects/zodiac-1.jpg",
+    "imagePosition": "center 58%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/04/zodiac-Feature1.png"
+      "/images/projects/zodiac-1.jpg"
     ],
     "landmarks": [
       {
@@ -887,25 +918,26 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=FLhOcwg3cYU",
     "fullName": "Casagrand Zodiac",
     "tagline": "1.2-Acre Central Park",
-    "startingPrice": "₹77 Lakhs"
+    "startingPrice": "₹70 L"
   },
   {
     "name": "Suncity",
     "slug": "suncity",
     "city": "Chennai",
-    "location": "Chennai - Near Kelambakkam Bus Stand",
-    "area": "Near Kelambakkam Bus Stand",
-    "price": "₹ 72 L - ₹ 1.76 Cr",
-    "priceNum": 72,
-    "priceEndNum": 176,
+    "location": "Chennai - Near Kilambakkam Bus Terminus",
+    "area": "Near Kilambakkam Bus Terminus",
+    "price": "₹ 65 L - ₹ 1.58 Cr",
+    "priceNum": 65,
+    "priceEndNum": 158,
     "sqftPrice": "₹ 5049/Sqft",
     "meta": "2, 3 & 4 BHK Apts · Premium Apartment",
     "bhk": "2, 3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2024/02/banner-cg-suncity-500x300.jpg",
+    "image": "/images/projects/suncity-1.jpg",
+    "imagePosition": "center 50%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2024/02/banner-cg-suncity-500x300.jpg"
+      "/images/projects/suncity-1.jpg"
     ],
     "landmarks": [
       {
@@ -929,7 +961,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=7LhpmxBY0hA",
     "fullName": "Casagrand Suncity",
     "tagline": "Roman Architecture",
-    "startingPrice": "₹72 Lakhs"
+    "startingPrice": "₹65 L"
   },
   {
     "name": "Casamia",
@@ -937,17 +969,20 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Near International Airport, Pallavaram",
     "area": "Near International Airport, Pallavaram",
-    "price": "₹ 71 L - ₹ 1.74 Cr",
-    "priceNum": 71,
-    "priceEndNum": 174,
-    "sqftPrice": "₹ 4849 / Sqft",
+    "price": "₹ 64 L - ₹ 1.56 Cr",
+    "priceNum": 64,
+    "priceEndNum": 156,
+    "sqftPrice": "₹ 4749 / Sqft",
     "meta": "2, 3 & 4 BHK Apartments",
     "bhk": "2, 3 & 4 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2025/04/Untitled-design-21.png",
+    "image": "/images/projects/casamia-3.jpg",
+    "imagePosition": "center 28%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2025/04/Untitled-design-21.png"
+      "/images/projects/casamia-3.jpg",
+      "/images/projects/casamia-1.jpg",
+      "/images/projects/casamia-2.jpg"
     ],
     "landmarks": [
       {
@@ -971,7 +1006,7 @@ export const projects = [
     "video": "https://www.youtube.com/embed/N-VAOE_Ws-8?si=EFf-fZe26GbuCp0f",
     "fullName": "Casagrand Casamia",
     "tagline": "160+ Amenities",
-    "startingPrice": "₹71 Lakhs"
+    "startingPrice": "₹64 L"
   },
   {
     "name": "Elinor",
@@ -979,17 +1014,19 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - Near Sholinganallur",
     "area": "Near Sholinganallur",
-    "price": "₹ 65 L - ₹ 88 L",
-    "priceNum": 65,
-    "priceEndNum": 88,
+    "price": "₹ 59 L - ₹ 79 L",
+    "priceNum": 59,
+    "priceEndNum": 79,
     "sqftPrice": "₹ 4549 / Sqft",
     "meta": "2 & 3 BHK Apartments",
     "bhk": "2 & 3 BHK",
     "type": "Apartment",
     "status": "Ongoing",
-    "image": "https://casagrandnri.com/wp-content/uploads/2023/04/Elinor-500x300.jpg",
+    "image": "/images/projects/elinor-2.jpg",
+    "imagePosition": "center 45%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2023/04/Elinor-500x300.jpg"
+      "/images/projects/elinor-2.jpg",
+      "/images/projects/elinor-1.jpg"
     ],
     "landmarks": [
       {
@@ -1013,7 +1050,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=Dx251qO3NeI",
     "fullName": "Casagrand Elinor",
     "tagline": "16,500 Sq.ft Clubhouse",
-    "startingPrice": "₹65 Lakhs"
+    "startingPrice": "₹59 L"
   },
   {
     "name": "Highcity",
@@ -1021,17 +1058,20 @@ export const projects = [
     "city": "Chennai",
     "location": "Chennai - ORR, Near Tambaram",
     "area": "ORR, Near Tambaram",
-    "price": "₹ 58 L - ₹ 81 L",
-    "priceNum": 58,
-    "priceEndNum": 81,
-    "sqftPrice": "4049 / Sqft",
+    "price": "₹ 53 L - ₹ 73 L",
+    "priceNum": 53,
+    "priceEndNum": 73,
+    "sqftPrice": "₹ 4049 / Sqft",
     "meta": "2 & 3 BHK Apats · Premium Apartment",
     "bhk": "2 & 3 BHK",
     "type": "Apartment",
     "status": "New Launch",
-    "image": "https://casagrandnri.com/wp-content/uploads/2026/05/Highcity-Feature.png",
+    "image": "/images/projects/highcity-1.jpg",
+    "imagePosition": "center 88%",
     "images": [
-      "https://casagrandnri.com/wp-content/uploads/2026/05/Highcity-Feature.png"
+      "/images/projects/highcity-1.jpg",
+      "/images/projects/highcity-2.jpg",
+      "/images/projects/highcity-3.jpg"
     ],
     "landmarks": [
       {
@@ -1055,7 +1095,7 @@ export const projects = [
     "video": "https://www.youtube.com/watch?v=i5gBts-Rnak",
     "fullName": "Casagrand Highcity",
     "tagline": "41-Acre Township",
-    "startingPrice": "₹58 Lakhs"
+    "startingPrice": "₹53 L"
   }
 ];
 
@@ -1072,11 +1112,11 @@ const BASE = "https://casalp.digilogy.co/asset/img";
 // Hero banner: elevation renders of the 4 featured projects.
 // The banner is 16:9 so 16:9 renders show uncropped; fit: "contain" shows a
 // differently-shaped render in full over a blurred copy of itself.
+// Banner: best elevations from the project renders (pre-cropped to 16:9, 2400px)
 export const heroSlides = [
-  { name: "Vienna", src: "/images/hero/vienna.jpg", position: "center 45%" },
-  { name: "Vybe", src: "/images/hero/vybe.jpg?v=3", position: "center 25%" },
-  { name: "Ascentia", src: "/images/hero/ascentia.jpg?v=4", position: "center center", fit: "contain" },
-  { name: "Moon Dance", src: "/images/hero/moondance.jpg", position: "center 35%" },
+  { name: "Zodiac", src: "/images/hero/zodiac.jpg", position: "center center" },
+  { name: "Mandarin", src: "/images/hero/mandarin-elev.jpg", position: "center top" },
+  { name: "Highcity", src: "/images/hero/highcity-elev.jpg", position: "center top" },
 ];
 
 export const banners = [1, 2, 3, 4].map((n) => `${BASE}/banner_desk_${n}.jpg`);

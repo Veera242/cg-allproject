@@ -265,10 +265,10 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
                 className="btn btn-gold modal-enquire-btn"
                 onClick={() => {
                   onClose();
-                  onEnquire && onEnquire(`Book My Virtual Visit - Casagrand ${project.name}`, project.name);
+                  onEnquire && onEnquire(`Book a Virtual Site Visit - Casagrand ${project.name}`, project.name);
                 }}
               >
-                <span>Book My Virtual Visit</span>
+                <span>Book a Virtual Site Visit</span>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <polygon points="3 11 22 2 13 21 11 13 3 11" />
                 </svg>
